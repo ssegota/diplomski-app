@@ -44,6 +44,15 @@ export async function downloadFile(fileId) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// Preuzima obrazac prijave teme popunjen podacima studenta.
+export async function downloadPrijava(path, name) {
+  const buf = await api(path);
+  const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `Prijava-teme-${name}.docx` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 export const fmtSize = (n) => (n == null ? '' : n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 export const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '—');
 export const fmtDateTime = (iso) => (iso ? new Date(iso).toLocaleString('hr-HR', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');

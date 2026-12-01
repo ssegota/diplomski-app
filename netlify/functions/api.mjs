@@ -26,6 +26,18 @@ const pdfResponse = (bytes, name) => new Response(bytes, {
   headers: { 'content-type': 'application/pdf', 'content-disposition': `inline; filename="${encodeURIComponent(name)}"`, 'cache-control': 'no-store' },
 });
 
+// Obrazac prijave teme popunjen podacima studenta (za ručnu prijavu); nepoznato ostaje za ručni unos.
+async function prijavaResponse(req, s, course = '') {
+  const res = await fetch(new URL(TEMPLATE_PATH, req.url));
+  if (!res.ok) throw new HttpError(500, 'Predložak obrasca nije dostupan.');
+  const bytes = fillPrijava(await res.arrayBuffer(), s, { mentorName: process.env.MENTOR_NAME || '', course });
+  const fname = `Prijava-teme-${s.name.normalize('NFD').replace(/[^\w]+/g, '-')}.docx`;
+  return new Response(bytes, { headers: {
+    'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'content-disposition': `attachment; filename="${fname}"`, 'cache-control': 'no-store',
+  } });
+}
+
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('hr-HR') : '—');
 
 // ---------- Pomoćne funkcije za studenta ----------
@@ -246,6 +258,9 @@ async function route(req, user, parts, method) {
     return json(publicStudent(s));
   }
 
+  // Student koji temu ne može odabrati u Studomatu šalje mentoru popunjen obrazac (kolegij upisuje sam).
+  if (a === 'me' && b === 'prijava' && method === 'GET') return prijavaResponse(req, await requireStudent());
+
   if (a === 'me' && b === 'uploads' && method === 'POST') {
     const s = await requireStudent();
     const kind = body.kind === 'final' ? 'final' : 'draft';
@@ -369,20 +384,12 @@ async function route(req, user, parts, method) {
       if (body.notify !== false) await mailStudentStatus(s, note);
       return json(s);
     }
-    // Obrazac prijave teme popunjen podacima studenta (za ručnu prijavu).
     if (c === 'prijava' && method === 'GET') {
       const course = COURSES.find((x) => x.name === new URL(req.url).searchParams.get('course'));
       if (!course) throw new HttpError(400, 'Odaberite kolegij.');
       if (course.type !== s.type) throw new HttpError(400,
         `Kolegij ${course.name} je za ${course.type === 'zavrsni' ? 'prijediplomski studij (završni rad)' : 'diplomski studij (diplomski rad)'}, a ${s.name} piše ${STUDY_TYPES[s.type].toLowerCase()}.`);
-      const res = await fetch(new URL(TEMPLATE_PATH, req.url));
-      if (!res.ok) throw new HttpError(500, 'Predložak obrasca nije dostupan.');
-      const bytes = fillPrijava(await res.arrayBuffer(), s, { mentorName: process.env.MENTOR_NAME || '', course: course.name });
-      const fname = `Prijava-teme-${s.name.normalize('NFD').replace(/[^\w]+/g, '-')}.docx`;
-      return new Response(bytes, { headers: {
-        'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'content-disposition': `attachment; filename="${fname}"`, 'cache-control': 'no-store',
-      } });
+      return prijavaResponse(req, s, course.name);
     }
     if (c === 'reports' && method === 'GET') {
       const list = (await db.listReports()).filter((r) => r.studentEmail === s.email);
@@ -413,7 +420,9 @@ async function route(req, user, parts, method) {
       if (body.notify !== false) await sendMail({
         to: s.email, subject: 'Zadana je tema Vašeg rada',
         text: `Poštovani/a ${s.name},\n\nzadana je tema Vašeg rada:\n\nHR: ${s.topic.titleHr}\nEN: ${s.topic.titleEn}\n\n` +
-          `Sljedeći korak: odaberite temu, mentora i predmet u Studomatu (Završetak studija) te potvrdite odabir u aplikaciji.` +
+          `Sljedeći korak: odaberite temu, mentora i predmet u Studomatu (Završetak studija) te potvrdite odabir u aplikaciji.\n\n` +
+          `Samo ako temu ne možete odabrati u Studomatu: javite se mentoru emailom i u privitku pošaljite ispunjen obrazac prijave teme ` +
+          `(preuzimate ga u aplikaciji, kartica „Moj rad”). Mentor će temu umjesto Vas ručno prijaviti Uredu za studente.` +
           (note ? `\n\nNapomena:\n${note}` : '') + `\n\n${appUrl()}`,
       });
       return json(s);

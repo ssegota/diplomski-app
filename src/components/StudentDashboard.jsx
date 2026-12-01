@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, fmtDate, fmtDateTime, fmtSize } from '../api.js';
+import { api, fmtDate, fmtDateTime, fmtSize, downloadPrijava } from '../api.js';
 import { statusIndex, STUDY_TYPES, MIN_DAYS_BEFORE_DEFENSE } from '../../shared/statuses.js';
 import { StatusStepper, StatusBadge, TopicView, TopicFields, FilePicker, Progress, DownloadButton, Msg, useAction, useUploader } from './common.jsx';
 import Materials from './Materials.jsx';
@@ -49,6 +49,7 @@ function Proposal({ student, setStudent }) {
 
 function Work({ student, setStudent }) {
   const a = useAction();
+  const d = useAction();
   const p = useAction();
   const [jmbag, setJmbag] = useState(student.jmbag || '');
   const [defense, setDefense] = useState(student.desiredDefenseDate || '');
@@ -81,6 +82,20 @@ function Work({ student, setStudent }) {
                       </button>
                     </div>
                     <Msg error={a.error} />
+                    <div className="small" style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid currentColor' }}>
+                      <b>Ne možete odabrati temu u Studomatu?</b> Nekim studentima Studomat ne nudi odabir teme.{' '}
+                      <b>Samo u tom slučaju</b> javite se mentoru emailom i u privitku pošaljite ispunjen obrazac prijave teme –
+                      mentor će temu umjesto Vas ručno prijaviti Uredu za studente. Ako odabir u Studomatu možete napraviti, obrazac ne šaljite.
+                      <div style={{ marginTop: 6 }}>
+                        Obrazac prijave teme:{' '}
+                        <button className="link" disabled={d.busy} onClick={() => d.run(() => downloadPrijava('/me/prijava', student.name))}>
+                          {d.busy ? 'Preuzimanje…' : 'popunjen Vašim podacima (.docx)'}
+                        </button>{' · '}
+                        <a href="/predlosci/Obrazac-prijava-teme.docx" download>prazan obrazac (.docx)</a>
+                      </div>
+                      <div>U obrascu provjerite podatke i upišite ono što nedostaje (kolegij, redoviti/izvanredni).</div>
+                      <Msg error={d.error} />
+                    </div>
                   </div>
                 )}
                 {student.topicAcceptedAt && <p className="muted small">Odabir teme potvrđen {fmtDate(student.topicAcceptedAt)}</p>}

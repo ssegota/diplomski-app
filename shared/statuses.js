@@ -5,7 +5,7 @@ export const STATUSES = [
   { key: 'prijedlog_teme', label: 'Dostavljen prijedlog teme', who: 'mentor',
     hint: 'Mentor pregledava prijedlog i zadaje temu (naslov i opis na HR i EN).' },
   { key: 'tema_zadana', label: 'Tema zadana', who: 'student',
-    hint: 'Tema je zadana i unesena u Nastavnički portal. Student je odabire u Studomatu i potvrđuje ovdje.' },
+    hint: 'Tema je zadana i unesena u Nastavnički portal. Student je odabire u Studomatu i potvrđuje ovdje (samo ako to u Studomatu nije moguće, mentoru šalje obrazac prijave teme).' },
   { key: 'pisanje', label: 'Tema odabrana – pisanje rada', who: 'student',
     hint: 'Pisanje rada. Verzije za pregled šalju se kroz „Predaja rada”.' },
   { key: 'rad_predan', label: 'Rad predan', who: 'mentor',

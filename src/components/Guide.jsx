@@ -50,7 +50,9 @@ export default function Guide({ settings, goTo }) {
             <li><b>Odabir u Studomatu</b> (izbornik „Završetak studija”): <i>izbor teme</i>, <i>izbor mentora</i> (samo u razdoblju definiranom u Studomatu) i <i>izbor predmeta</i>.{' '}
               <a href="https://wiki.srce.hr/spaces/TUT/pages/26116123/Završetak+studija+-+Studomat" target="_blank" rel="noreferrer">Upute za Studomat</a>.</li>
             <li><b>Potvrda u aplikaciji.</b> Nakon odabira u Studomatu kliknite „Potvrđujem odabir teme” – Studomat mentoru ne šalje obavijest, a ovo šalje.</li>
-            <li>Ako je rok za odabir u Studomatu prošao, temu ručno prijavljuje mentor preko Ureda za studente (USOP).</li>
+            <li><b>Samo ako temu ne možete odabrati u Studomatu</b> (nekim studentima Studomat ne nudi odabir teme ili je rok za odabir prošao): javite se mentoru emailom i u privitku pošaljite ispunjen obrazac prijave teme – mentor će temu umjesto Vas ručno prijaviti Uredu za studente.
+              {' '}Obrazac popunjen Vašim podacima preuzimate na kartici <button className="link" onClick={() => goTo?.('work')}>Moj rad</button> (dok je status „Tema zadana”),
+              {' '}a prazan ovdje: <a href="/predlosci/Obrazac-prijava-teme.docx" download>Obrazac-prijava-teme.docx</a>. Ako odabir u Studomatu možete napraviti, obrazac ne šaljite.</li>
           </ol>
         </div>
       </section>

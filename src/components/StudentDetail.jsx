@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, fmtDate, fmtDateTime } from '../api.js';
+import { api, fmtDate, fmtDateTime, downloadPrijava } from '../api.js';
 import { STATUSES, STUDY_TYPES, COURSES, statusLabel, MIN_DAYS_BEFORE_DEFENSE } from '../../shared/statuses.js';
 import { StatusStepper, StatusBadge, TopicView, TopicFields, FilePicker, Progress, DownloadButton, Msg, useAction, useUploader } from './common.jsx';
 import { UploadList } from './StudentDashboard.jsx';
@@ -74,15 +74,6 @@ function ProfileForm({ s, path, onSaved, onCancel }) {
   );
 }
 
-// Preuzima obrazac prijave teme popunjen podacima studenta.
-async function downloadPrijava(s, course) {
-  const buf = await api(`/students/${enc(s.email)}/prijava?course=${enc(course)}`);
-  const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: `Prijava-teme-${s.name}.docx` });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
-
 function ManualApplication({ s, path, onSaved }) {
   const a = useAction();
   const [picking, setPicking] = useState(false);
@@ -92,7 +83,7 @@ function ManualApplication({ s, path, onSaved }) {
         onChange={(e) => a.run(async () => onSaved(await api(path, { method: 'PATCH', body: { manualApplication: e.target.checked } })))} /> Potrebna ručna prijava</label>
       {picking ? (
         <select autoFocus value="" disabled={a.busy} onBlur={() => !a.busy && setPicking(false)}
-          onChange={(e) => { const c = e.target.value; a.run(async () => { await downloadPrijava(s, c); setPicking(false); }); }}>
+          onChange={(e) => { const c = e.target.value; a.run(async () => { await downloadPrijava(`/students/${enc(s.email)}/prijava?course=${enc(c)}`, s.name); setPicking(false); }); }}>
           <option value="" disabled>Odaberite kolegij…</option>
           {COURSES.map((c) => <option key={c.name} value={c.name}>{c.name} ({c.type === 'zavrsni' ? 'prijediplomski' : 'diplomski'})</option>)}
         </select>
